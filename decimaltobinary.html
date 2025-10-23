@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decimal to Binary Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for a softer look */
+        .theme-bg { background-color: #f0f8ff; } /* AliceBlue */
+        .theme-card { background-color: #ffffff; }
+        .theme-primary-button { background-color: #db2777; color: white; } /* Pink-600 */
+        .theme-primary-button:hover { background-color: #be185d; } /* Pink-700 */
+        .theme-secondary-button { background-color: #60a5fa; color: white; } /* Blue-400 */
+        .theme-secondary-button:hover { background-color: #3b82f6; } /* Blue-500 */
+        .theme-border { border-color: #fb7185; } /* Rose-400 */
+        .theme-text-header { color: #1e3a8a; } /* Blue-900 */
+        .theme-text-accent { color: #db2777; } /* Pink-600 */
+        .theme-error { background-color: #fda4af; color: #9f1239; } /* Rose-300 bg, Rose-800 text */
+        .step-calculation {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 0 1rem;
+            align-items: center;
+        }
+    </style>
+</head>
+<body class="theme-bg min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold theme-text-header">Decimal to Binary Converter</h1>
+            <p class="text-blue-700 mt-2">Convert decimal numbers using two different methods</p>
+        </header>
+
+        <main class="theme-card p-6 md:p-8 rounded-2xl shadow-lg border-2 theme-border">
+            <!-- Input and Controls Section -->
+            <div class="flex flex-col sm:flex-row gap-4 items-center">
+                <input type="text" id="decimalInput" placeholder="Enter a positive integer" class="w-full px-4 py-3 text-lg border-2 theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
+                <div class="flex gap-4 w-full sm:w-auto">
+                    <button id="convertBtn" class="w-full sm:w-auto px-6 py-3 font-bold rounded-lg transition theme-primary-button shadow-md">Convert</button>
+                    <button id="generateBtn" class="w-full sm:w-auto px-6 py-3 font-bold rounded-lg transition theme-secondary-button shadow-md">Example</button>
+                </div>
+            </div>
+
+            <!-- Error Message Display -->
+            <div id="errorContainer" class="hidden mt-4 p-3 rounded-lg text-center font-medium theme-error">
+                <p id="errorMessage"></p>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsContainer" class="hidden mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Method 1: Sum of Powers of 2 -->
+                <div class="theme-card p-6 rounded-xl border-2 border-blue-200 shadow-md">
+                    <h2 class="text-xl font-bold theme-text-header mb-4">Method 1: Sum of Powers of 2</h2>
+                    <div id="powersOfTwoSteps" class="space-y-2 text-gray-700"></div>
+                    <div class="mt-4 pt-4 border-t-2 border-dashed border-blue-200">
+                        <p class="font-bold text-lg">Binary Result: <span id="powersOfTwoResult" class="font-mono text-xl theme-text-accent p-2 bg-pink-50 rounded-md"></span></p>
+                    </div>
+                </div>
+
+                <!-- Method 2: Remainder Method -->
+                <div class="theme-card p-6 rounded-xl border-2 border-blue-200 shadow-md">
+                    <h2 class="text-xl font-bold theme-text-header mb-4">Method 2: Remainder Method</h2>
+                    <div id="remainderMethodSteps" class="space-y-3 text-gray-700"></div>
+                    <div class="mt-4 pt-4 border-t-2 border-dashed border-blue-200">
+                        <p class="font-bold text-lg">Binary Result: <span id="remainderMethodResult" class="font-mono text-xl theme-text-accent p-2 bg-pink-50 rounded-md"></span></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // DOM element references
+        const decimalInput = document.getElementById('decimalInput');
+        const convertBtn = document.getElementById('convertBtn');
+        const generateBtn = document.getElementById('generateBtn');
+        const errorContainer = document.getElementById('errorContainer');
+        const errorMessage = document.getElementById('errorMessage');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Result display elements
+        const powersOfTwoSteps = document.getElementById('powersOfTwoSteps');
+        const powersOfTwoResult = document.getElementById('powersOfTwoResult');
+        const remainderMethodSteps = document.getElementById('remainderMethodSteps');
+        const remainderMethodResult = document.getElementById('remainderMethodResult');
+
+        // --- Event Listeners ---
+        convertBtn.addEventListener('click', handleConversion);
+        generateBtn.addEventListener('click', generateNewExample);
+        decimalInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                handleConversion();
+            }
+        });
+
+        /**
+         * Handles the main conversion process after input validation.
+         */
+        function handleConversion() {
+            const inputValue = decimalInput.value.trim();
+
+            // --- Input Validation ---
+            if (inputValue === '') {
+                showError('Please enter a number.');
+                return;
+            }
+            if (!/^\d+$/.test(inputValue)) {
+                showError('Invalid input. Please enter only positive integers.');
+                return;
+            }
+            
+            const number = parseInt(inputValue, 10);
+            
+            if (isNaN(number)) {
+                showError('Invalid number. Please check your input.');
+                return;
+            }
+
+            if (number < 0) {
+                showError('Please enter a positive integer.');
+                return;
+            }
+
+            if (number > 1000000) {
+                 showError('Number is too large for a clear step-by-step view. Please try a smaller one.');
+                return;
+            }
+            
+            if (number === 0) {
+                 clearError();
+                 displayResultsForZero();
+                 return;
+            }
+
+            // If validation passes
+            clearError();
+            performConversions(number);
+            resultsContainer.classList.remove('hidden');
+        }
+        
+        /**
+         * Handles the special case for input 0.
+         */
+        function displayResultsForZero() {
+            powersOfTwoSteps.innerHTML = `<p>The number is 0. No powers of 2 are needed.</p>`;
+            powersOfTwoResult.textContent = '0';
+            remainderMethodSteps.innerHTML = `<p>The number is 0, so the process ends immediately.</p>`;
+            remainderMethodResult.textContent = '0';
+            resultsContainer.classList.remove('hidden');
+        }
+
+        /**
+         * Generates a random number and triggers conversion.
+         */
+        function generateNewExample() {
+            const randomNumber = Math.floor(Math.random() * 255) + 1; // Generate a random number between 1 and 256
+            decimalInput.value = randomNumber;
+            handleConversion();
+        }
+        
+        /**
+         * Executes both conversion algorithms and updates the UI.
+         * @param {number} number The decimal number to convert.
+         */
+        function performConversions(number) {
+            // Method 1: Sum of Powers of 2
+            const powersResult = convertByPowersOfTwo(number);
+            powersOfTwoSteps.innerHTML = powersResult.steps;
+            powersOfTwoResult.textContent = powersResult.binary;
+
+            // Method 2: Remainder Method
+            const remainderResult = convertByRemainder(number);
+            remainderMethodSteps.innerHTML = remainderResult.steps;
+            remainderMethodResult.textContent = remainderResult.binary;
+        }
+
+        /**
+         * Converts decimal to binary using the sum of powers of 2 method.
+         * @param {number} decNum The decimal number.
+         * @returns {{steps: string, binary: string}}
+         */
+        function convertByPowersOfTwo(decNum) {
+            let stepsHtml = '';
+            let remaining = decNum;
+            
+            // Find the largest power of 2 less than or equal to the number
+            let largestPower = Math.floor(Math.log2(decNum));
+            let powers = [];
+
+            stepsHtml += `<p>The largest power of 2 less than or equal to ${decNum} is 2<sup>${largestPower}</sup> = ${Math.pow(2, largestPower)}.</p><div class="space-y-1 mt-2">`;
+            
+            // Build the sum of powers
+            for (let i = largestPower; i >= 0; i--) {
+                const powerVal = Math.pow(2, i);
+                if (remaining >= powerVal) {
+                    stepsHtml += `<p>${remaining} - ${powerVal} = ${remaining - powerVal}</p>`;
+                    remaining -= powerVal;
+                    powers.push(i);
+                }
+            }
+            stepsHtml += `</div>`;
+            stepsHtml += `<p class="mt-3 font-medium">So, ${decNum} = ${powers.map(p => `2<sup>${p}</sup>`).join(' + ')}</p>`;
+
+            // Build the binary string
+            let binaryString = '';
+            for (let i = largestPower; i >= 0; i--) {
+                binaryString += powers.includes(i) ? '1' : '0';
+            }
+
+            return { steps: stepsHtml, binary: binaryString };
+        }
+
+        /**
+         * Converts decimal to binary using the division-by-2 remainder method.
+         * @param {number} decNum The decimal number.
+         * @returns {{steps: string, binary: string}}
+         */
+        function convertByRemainder(decNum) {
+            let stepsHtml = '<div class="step-calculation font-mono text-left">';
+            let tempNum = decNum;
+            let binaryString = '';
+
+            if (tempNum === 0) {
+                stepsHtml += `<span>${tempNum} ÷ 2</span><span>= 0 R 0</span>`;
+                return { steps: stepsHtml + '</div>', binary: '0' };
+            }
+            
+            while (tempNum > 0) {
+                const quotient = Math.floor(tempNum / 2);
+                const remainder = tempNum % 2;
+                stepsHtml += `<span>${tempNum} ÷ 2</span><span>= ${quotient} R <strong class="theme-text-accent text-lg">${remainder}</strong></span>`;
+                binaryString = remainder + binaryString;
+                tempNum = quotient;
+            }
+            stepsHtml += '</div><p class="mt-3 font-medium">Read remainders from bottom to top.</p>';
+            
+            return { steps: stepsHtml, binary: binaryString };
+        }
+        
+        // --- UI Helper Functions ---
+        
+        /**
+         * Displays an error message.
+         * @param {string} message The error message to show.
+         */
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorContainer.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+        }
+
+        /**
+         * Clears any visible error messages.
+         */
+        function clearError() {
+            errorContainer.classList.add('hidden');
+            errorMessage.textContent = '';
+        }
+    </script>
+
+</body>
+</html>
